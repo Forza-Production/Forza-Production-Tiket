@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesan Tiket</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d2433;--mut:#6b7385;--line:#e2ddd0;--acc:#2f5bea;--free:#dfe8ff;--sel:#ffb703;--taken:#c9ccd4;--ok:#16a06a;--bad:#d94a3d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+.w{max-width:760px;margin:0 auto;padding:0 16px}.hide{display:none!important}
+header{background:var(--ink);color:#fff}header .w{display:flex;justify-content:space-between;align-items:center;height:56px}
+.brand{font-weight:800;letter-spacing:.02em}header a{color:#ffd166;font-weight:700;font-size:14px;text-decoration:none}
+.hero{padding:34px 0 10px}.eyebrow{color:var(--acc);font-weight:700;font-size:14px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.1;margin:6px 0 10px}.hero p{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+h2{font-size:18px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-weight:700;text-align:left}
+.chip small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.chip.on{border-color:var(--acc);background:var(--free)}.chip:disabled{opacity:.45;cursor:not-allowed}
+.stat{font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;background:#f1efe8;color:var(--mut);margin-bottom:12px}
+.stat.live{color:var(--ok);background:#e6f6ee}.stat.off,.stat.err{color:var(--bad);background:#fdeceb}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.hall{overflow-x:auto;padding-bottom:6px}.hall>div{min-width:max-content;margin:0 auto}
+.layar{background:var(--ink);color:#fff;text-align:center;font-size:12px;letter-spacing:.3em;font-weight:700;border-radius:6px 6px 40px 40px;padding:8px 0;margin:0 auto 16px;width:80%}
+.row{display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:6px}
+.rl{width:20px;font-weight:800;color:var(--mut);text-align:center}
+.seat{width:42px;height:40px;border-radius:9px 9px 5px 5px;border:1.5px solid #b9c8f5;background:var(--free);font-weight:700;font-size:13px}
+.seat.selected{background:var(--sel);border-color:var(--sel)}
+.seat.taken{background:var(--taken);border-color:var(--taken);color:#757a86;cursor:not-allowed;text-decoration:line-through}
+.avail{font-size:14px;color:var(--mut);margin-top:10px;text-align:center}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.sum{margin:16px 0 4px;border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:4px}
+.sum div{display:flex;justify-content:space-between;gap:10px}.sum span{color:var(--mut)}.sum .tot{font-size:20px;font-weight:800}
+.msg{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
+.pay{width:100%;margin-top:8px;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800}
+.pay:disabled{background:#aab4d6;cursor:not-allowed}
+.tk{border:1.5px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}.tk b{letter-spacing:.05em}
+.muted{color:var(--mut);font-size:14px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 0 90px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:var(--ink);color:#fff;font-weight:700;border-radius:12px;padding:11px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:18px;padding:22px;max-width:380px;width:92vw;margin:auto}
+dialog::backdrop{background:rgba(20,24,38,.6)}
+.code{font-size:28px;font-weight:800;letter-spacing:.08em;text-align:center;color:var(--acc);margin:8px 0}
+.dact{display:flex;gap:8px;margin-top:14px}.dact a,.dact button{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:10px;font-weight:700;border:1.5px solid var(--line);background:#fff}
+.dact a{background:var(--ok);border-color:var(--ok);color:#fff}
+</style>
+</head>
+<body>
+<header><div class="w"><span class="brand" id="brand"></span><a href="#tiketku" id="lnkTiket" class="hide">Tiket saya</a></div></header>
+<main class="w">
+  <section class="hero"><p class="eyebrow" id="meta"></p><h1 id="judul"></h1><p id="desk"></p></section>
+
+  <section class="card"><h2>1. Pilih jadwal</h2><div class="chips" id="days"></div><div class="chips" id="sesi"></div></section>
+
+  <section class="card"><h2>2. Pilih kursi</h2>
+    <p class="stat" id="syncStat" role="status"></p>
+    <div class="legend"><span><i style="background:var(--free)"></i>Tersedia</span><span><i style="background:var(--sel)"></i>Dipilih</span><span><i style="background:var(--taken)"></i>Sudah terisi</span></div>
+    <div class="hall"><div><div class="layar">LAYAR / PANGGUNG</div><div id="grid"></div></div></div>
+    <p class="avail" id="avail"></p>
+  </section>
+
+  <section class="card"><h2>3. Data pemesan</h2>
+    <label for="nama">Nama</label><input id="nama" maxlength="60" autocomplete="name">
+    <label for="kelas">Kelas / instansi (opsional)</label><input id="kelas" maxlength="30">
+    <label for="wa">Nomor WhatsApp</label><input id="wa" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="08xx / 628xx">
+    <div class="sum">
+      <div><span>Jadwal</span><b id="sJadwal"></b></div>
+      <div><span>Kursi</span><b id="sKursi">Belum dipilih</b></div>
+      <div class="tot"><span>Total</span><b id="sTotal">Rp 0</b></div>
+    </div>
+    <p class="msg" id="msg" role="alert"></p>
+    <button class="pay" id="btnPay" type="button" disabled>Pesan lewat WhatsApp</button>
+  </section>
+
+  <section class="card hide" id="tiketku"><h2>Tiket saya (tersimpan di perangkat ini)</h2><div id="mine"></div></section>
+</main>
+<footer id="foot"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><h2>Pesananmu sudah dibuat</h2><div class="code" id="dCode"></div>
+  <div class="sum"><div><span>Nama</span><b id="dNama"></b></div><div><span>Jadwal</span><b id="dJadwal"></b></div><div><span>Kursi</span><b id="dKursi"></b></div><div class="tot"><span>Total</span><b id="dTotal"></b></div></div>
+  <p class="muted" style="margin-top:10px">Kursimu sudah terkunci dan tampil terisi di semua perangkat. Kirim bukti bayar lewat WhatsApp.</p>
+  <div class="dact"><a id="dWa" target="_blank" rel="noopener" href="#">Buka WhatsApp</a><button type="button" id="dClose">Tutup</button></div>
+</dialog>
+
+<script src="firebase-config.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const rp = n => "Rp " + Number(n).toLocaleString("id-ID");
+const SEATS = CONFIG.baris.flatMap(b => Array.from({ length: CONFIG.kolom }, (_, i) => b + (i + 1)));
+const state = { hari: CONFIG.hari[0].id, sesi: 1, pilih: [] };
+const keyNow = () => state.hari + "-" + state.sesi;
+const hariNow = () => CONFIG.hari.find(h => h.id === state.hari);
+const sortSeats = a => [...a].sort((x, y) => x.localeCompare(y, "id", { numeric: true }));
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
+
+/* ---------- Penyimpanan bersama: Firebase Realtime Database (REST + stream) ---------- */
+const remote = {
+  cache: {}, err: false, live: false,
+  on(){ return !!CONFIG.firebaseUrl; },
+  u(p){ return CONFIG.firebaseUrl.replace(/\/$/, "") + p + ".json"; },
+  async pull(){
+    if (!this.on()) return;
+    try { const r = await fetch(this.u("/kursi"), { cache: "no-store" }); if (!r.ok) throw 0; this.cache = (await r.json()) || {}; this.err = false; }
+    catch (e) { this.err = true; }
+  },
+  // Klaim 1 kursi secara atomik: hanya berhasil bila belum ada yang punya.
+  async claim(k, id, kode){
+    const r = await fetch(this.u("/kursi/" + k + "/" + id), { method: "PUT", headers: { "If-Match": "null_etag", "Content-Type": "application/json" }, body: JSON.stringify({ o: kode, t: Date.now() }) });
+    if (r.status === 412) return false;
+    if (!r.ok) throw new Error("http " + r.status);
+    (this.cache[k] = this.cache[k] || {})[id] = { o: kode, t: Date.now() };
+    return true;
+  },
+  async release(k, id){ try { await fetch(this.u("/kursi/" + k + "/" + id), { method: "DELETE" }); } catch (e) {} if (this.cache[k]) delete this.cache[k][id]; },
+  async saveOrder(o){ try { await fetch(this.u("/pesanan/" + o.kode), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) }); } catch (e) {} },
+  apply(path, data, merge){
+    const ps = path.split("/").filter(Boolean);
+    const setAt = (a, v) => {
+      if (!a.length) { this.cache = v || {}; return; }
+      let n = this.cache; for (let i = 0; i < a.length - 1; i++) n = n[a[i]] = n[a[i]] || {};
+      if (v == null) delete n[a[a.length - 1]]; else n[a[a.length - 1]] = v;
+    };
+    if (merge) Object.keys(data || {}).forEach(x => setAt([...ps, x], data[x])); else setAt(ps, data);
+  },
+  stream(cb){
+    if (!this.on() || !window.EventSource) return;
+    const es = new EventSource(this.u("/kursi"));
+    const h = merge => e => { try { const m = JSON.parse(e.data), before = taken(keyNow()); this.apply(m.path, m.data, merge); cb(before); } catch (x) {} };
+    es.addEventListener("put", h(false)); es.addEventListener("patch", h(true));
+    es.onopen = () => { this.live = true; this.err = false; setStat(); };
+    es.onerror = () => { this.live = false; setStat(); };
+  }
+};
+
+// Kursi terisi = data server. Cadangan lokal hanya dipakai bila server belum disetel.
+function taken(k){
+  const s = new Set(Object.keys(remote.cache[k] || {}));
+  if (!remote.on()) (store("kursi_" + k) || []).forEach(id => s.add(id));
+  return s;
+}
+
+let toastT;
+function toast(t){ const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 4500); }
+
+function setStat(){
+  const e = $("syncStat"); let c, t;
+  if (!remote.on()) { c = "off"; t = "Mode lokal: Firebase belum tersambung, kursi terpesan belum terlihat di perangkat lain."; }
+  else if (remote.live) { c = "live"; t = "Terhubung langsung. Kursi yang baru dibeli tampil terisi seketika di semua perangkat."; }
+  else if (remote.err) { c = "err"; t = "Belum bisa terhubung ke server kursi. Mencoba lagi…"; }
+  else { c = ""; t = "Menghubungkan ke server kursi…"; }
+  e.className = "stat " + c; e.textContent = t;
+}
+
+// Dipanggil tiap data kursi berubah: kunci kursi yang terisi dan beri notifikasi.
+function onChange(before){
+  const now = taken(keyNow());
+  const lost = state.pilih.filter(id => now.has(id));
+  if (lost.length) { state.pilih = state.pilih.filter(id => !now.has(id)); $("msg").textContent = ""; toast(`Kursi ${sortSeats(lost).join(", ")} sudah dipesan orang lain. Pilih kursi lain.`); }
+  const fresh = [...now].filter(id => !before.has(id) && !lost.includes(id));
+  if (fresh.length) toast(`Kursi ${sortSeats(fresh).join(", ")} sudah terisi.`);
+  const freed = [...before].filter(id => !now.has(id));
+  if (freed.length) toast(`Kursi ${sortSeats(freed).join(", ")} tersedia kembali.`);
+  render(); setStat();
+}
+async function sync(){ if (!remote.on()) return; const b = taken(keyNow()); await remote.pull(); onChange(b); }
+
+/* ---------- Tampilan ---------- */
+function buildDays(){
+  $("days").innerHTML = CONFIG.hari.map(h => `<button type="button" class="chip${h.id === state.hari ? " on" : ""}" data-h="${h.id}">${h.nama}<small>${h.tgl}</small></button>`).join("");
+  $("sesi").innerHTML = hariNow().sesi.map((j, i) => {
+    const free = SEATS.length - taken(state.hari + "-" + (i + 1)).size;
+    return `<button type="button" class="chip${i + 1 === state.sesi ? " on" : ""}" data-s="${i + 1}"${free <= 0 ? " disabled" : ""}>${j} WIB<small>${free <= 0 ? "Penuh" : free + " kursi tersedia"}</small></button>`;
+  }).join("");
+}
+function buildGrid(){
+  $("grid").innerHTML = CONFIG.baris.map(b => `<div class="row"><span class="rl">${b}</span>${SEATS.filter(s => s[0] === b).map(id => `<button type="button" class="seat" data-id="${id}">${id}</button>`).join("")}</div>`).join("");
+}
+function render(){
+  const t = taken(keyNow());
+  document.querySelectorAll(".seat").forEach(b => {
+    const id = b.dataset.id, tk = t.has(id), sl = state.pilih.includes(id);
+    b.classList.toggle("taken", tk); b.classList.toggle("selected", sl); b.disabled = tk;
+    b.setAttribute("aria-label", `Kursi ${id}, ${tk ? "sudah terisi" : sl ? "dipilih" : "tersedia"}`);
+  });
+  const free = SEATS.length - t.size;
+  $("avail").textContent = `${free} dari ${SEATS.length} kursi masih tersedia, ${t.size} sudah terisi.`;
+  buildDays();
+  const h = hariNow(), s = sortSeats(state.pilih);
+  $("sJadwal").textContent = `${h.nama}, ${h.tgl}, ${h.sesi[state.sesi - 1]} WIB`;
+  $("sKursi").textContent = s.length ? s.join(", ") : "Belum dipilih";
+  $("sTotal").textContent = rp(s.length * CONFIG.harga);
+  $("btnPay").disabled = !s.length;
+}
+function renderMine(){
+  const m = store("tiketku") || [];
+  $("tiketku").classList.toggle("hide", !m.length); $("lnkTiket").classList.toggle("hide", !m.length);
+  $("mine").innerHTML = m.map(o => `<div class="tk"><b>${o.kode}</b><br>${o.jadwal}<br>Kursi ${o.kursi.join(", ")} · ${rp(o.total)}</div>`).join("");
+}
+
+$("days").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (!b) return; state.hari = b.dataset.h; state.sesi = 1; state.pilih = []; render(); });
+$("sesi").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; state.sesi = +b.dataset.s; state.pilih = []; render(); });
+$("grid").addEventListener("click", e => {
+  const b = e.target.closest(".seat"); if (!b || b.disabled) return;
+  const id = b.dataset.id, i = state.pilih.indexOf(id);
+  if (i >= 0) state.pilih.splice(i, 1);
+  else if (state.pilih.length >= CONFIG.maxKursi) { toast(`Maksimal ${CONFIG.maxKursi} kursi per pesanan.`); return; }
+  else state.pilih.push(id);
+  $("msg").textContent = ""; render();
+});
+
+/* ---------- Pesan ---------- */
+$("btnPay").addEventListener("click", async () => {
+  const nama = $("nama").value.trim(), kelas = $("kelas").value.trim(), wa = $("wa").value.trim();
+  if (nama.length < 2) { $("msg").textContent = "Isi nama kamu."; return; }
+  if (wa.replace(/\D/g, "").length < 9) { $("msg").textContent = "Isi nomor WhatsApp yang benar."; return; }
+  $("msg").textContent = "";
+  const btn = $("btnPay"), label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Mengunci kursi…";
+  const popup = window.open("", "_blank");
+  const k = keyNow(), h = hariNow(), jam = h.sesi[state.sesi - 1], seats = sortSeats(state.pilih);
+  const total = seats.length * CONFIG.harga, kode = "TKT-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+
+  if (remote.on()) {
+    const got = [];
+    try {
+      for (const id of seats) {
+        if (await remote.claim(k, id, kode)) got.push(id);
+        else {
+          await Promise.all(got.map(g => remote.release(k, g)));
+          if (popup) popup.close();
+          state.pilih = state.pilih.filter(x => !taken(k).has(x));
+          toast(`Kursi ${id} baru saja dipesan orang lain. Pilih kursi lain.`);
+          btn.textContent = label; await sync(); render(); return;
+        }
+      }
+    } catch (e) {
+      await Promise.all(got.map(g => remote.release(k, g)));
+      if (popup) popup.close(); btn.textContent = label; btn.disabled = false;
+      $("msg").textContent = "Koneksi bermasalah, kursi belum terkunci. Coba lagi."; return;
+    }
+  }
+  const order = { kode, nama, kelas, wa, catatan: "", hari: h.id, sesi: state.sesi, kunci: k, jadwal: `${h.nama}, ${h.tgl} · ${jam} WIB`, paket: "Tiket Reguler", kursi: seats, total, status: "menunggu", dibuat: Date.now() };
+  remote.saveOrder(order);
+
+  // Simpan di perangkat: cadangan kursi (mode lokal), data pemesan, dan daftar tiket saya.
+  store("kursi_" + k, [...new Set([...(store("kursi_" + k) || []), ...seats])]);
+  store("pemesan", { nama, kelas, wa });
+  store("tiketku", [{ kode, jadwal: order.jadwal, kursi: seats, total }, ...(store("tiketku") || [])]);
+
+  const text = `Halo Panitia, saya mau pesan tiket *${CONFIG.film}*\nKode: ${kode}\nNama: ${nama}${kelas ? "\nKelas/Instansi: " + kelas : ""}\nWA: ${wa}\nLokasi: ${CONFIG.lokasi}\nJadwal: ${order.jadwal}\nKursi: ${seats.join(", ")}\nTotal: ${rp(total)}\n\nBukti pembayaran saya lampirkan di chat ini.`;
+  const url = "https://wa.me/" + CONFIG.wa + "?text=" + encodeURIComponent(text);
+  if (popup) popup.location.href = url; else window.open(url, "_blank");
+
+  $("dCode").textContent = kode; $("dNama").textContent = nama; $("dJadwal").textContent = order.jadwal;
+  $("dKursi").textContent = seats.join(", "); $("dTotal").textContent = rp(total); $("dWa").href = url;
+  $("dlg").showModal();
+  toast(`Kursi ${seats.join(", ")} sekarang terisi.`);
+  state.pilih = []; btn.textContent = label; render(); renderMine();
+});
+$("dClose").addEventListener("click", () => $("dlg").close());
+
+/* ---------- Mulai ---------- */
+document.title = "Tiket " + CONFIG.film;
+$("brand").textContent = CONFIG.film; $("judul").textContent = CONFIG.film; $("desk").textContent = CONFIG.deskripsi;
+$("meta").textContent = `${CONFIG.lokasi} · ${CONFIG.hari.map(h => h.pendek).join(", ")} · ${rp(CONFIG.harga)} / kursi`;
+$("foot").textContent = "© 2026 " + CONFIG.film;
+const me = store("pemesan"); if (me) { $("nama").value = me.nama || ""; $("kelas").value = me.kelas || ""; $("wa").value = me.wa || ""; }
+buildGrid(); render(); renderMine(); setStat();
+if (remote.on()) {
+  remote.stream(onChange); sync(); setInterval(sync, 8000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+  window.addEventListener("online", sync);
+}
+</script>
+</body>
+</html>
